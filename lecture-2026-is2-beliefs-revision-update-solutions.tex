@@ -1,5 +1,5 @@
 %! Author = matteomagnini
-%! Date = 24/02/26
+%! Date = 18/03/26
 
 % Preamble
 \documentclass[11pt]{article}
@@ -12,7 +12,7 @@
 
 \title{
     Intelligent System 2\\
-    Tutorial week 2: First Order Logic
+    Tutorial week 5: Beliefs revision and update
 }
 
 \author{
@@ -21,7 +21,7 @@
 }
 
 \date{
-    26 February, 2026
+    19 March, 2026
 }
 
 % Document
@@ -29,118 +29,169 @@
 
     \maketitle
 
-    \subsection{Knowledge Representation: Exercise}
-    \label{subsec:knowledge-representation:-exercise}
-
-    Let $\mathcal{L}$ be the language with $\mathsf{Pred} = \{\text{Child\_of}_{(2)},\, \text{Male}_{(1)},\, \text{Female}_{(1)}\}$.
-    Expand $\mathcal{L}$ to include the predicates:
-
-    \textit{Parent\_of(2), Father\_of(2), Mother\_of(2), Sibling\_of(2), Uncle\_of(2), Grandma\_of(2), Cousin\_of(2)}.
-
-    Give a \ac{FOL} formula that defines each new predicate.
-    %
-    \[
-    \begin{array}{ll}
-    \forall x\, \forall y\;(\text{Parent\_of}(x, y) \leftrightarrow \text{Child\_of}(y, x)) \\
-    \forall x\, \forall y\;(\text{Father\_of}(x, y) \leftrightarrow \text{Parent\_of}(x, y) \wedge \text{Male}(x)) \\
-    \forall x\, \forall y\;(\text{Mother\_of}(x, y) \leftrightarrow \text{Parent\_of}(x, y) \wedge \text{Female}(x)) \\
-    \forall x\, \forall y\;(\text{Sibling\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, x) \wedge \text{Parent\_of}(p, y) \wedge x \not\approx y)) \\
-    \forall x\, \forall y\;(\text{Uncle\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, y) \wedge \text{Sibling\_of}(x, p) \wedge \text{Male}(x))) \\
-    \forall x\, \forall y\;(\text{Grandma\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, y) \wedge \text{Mother\_of}(x, p))) \\
-    \forall x\, \forall y\;(\text{Cousin\_of}(x, y) \leftrightarrow \exists p\, \exists q\, (\text{Parent\_of}(p, x) \wedge \text{Parent\_of}(q, y) \wedge \text{Sibling\_of}(p, q)))
-    \end{array}
-    \]
-
-    \textbf{Hint:} You can use predicates already defined when defining the theory for other predicates.
-
     \section{Solutions}\label{sec:solutions}
 
-    \subsection{Solution to Exercise 1}\label{subsec:solution-to-exercise-1}
+    \subsection{Solution to Tweety}
 
-    \begin{enumerate}
-        \item \textbf{Interpretation of the terms:}
-        \begin{enumerate}
-            \item $f(f(b))$:
-            \begin{itemize}
-                \item $b^\mathcal{M} = \square$
-                \item $f^\mathcal{M}(\square) = \triangledown$
-                \item $f^\mathcal{M}(\triangledown) = \lozenge$
-                \item \textbf{Result:} $(f(f(b)))^\mathcal{M} = \lozenge$
-            \end{itemize}
-            \item $R(a, f(b))$:
-            \begin{itemize}
-                \item $a^\mathcal{M} = \triangle$
-                \item $f^\mathcal{M}(b^\mathcal{M}) = f^\mathcal{M}(\square) = \triangledown$
-                \item $R^\mathcal{M}$ contains $(\triangle, \triangledown)$
-                \item \textbf{Result:} $R(a, f(b))^\mathcal{M} = \text{true}$
-            \end{itemize}
-            \item $R(f(a), f(f(b)))$:
-            \begin{itemize}
-                \item $f^\mathcal{M}(a^\mathcal{M}) = f^\mathcal{M}(\triangle) = \square$
-                \item $f(f(b))^\mathcal{M} = \lozenge$
-                \item $R^\mathcal{M}$ contains $(\square, \lozenge)$
-                \item \textbf{Result:} $R(f(a), f(f(b)))^\mathcal{M} = \text{true}$
-            \end{itemize}
-        \end{enumerate}
+    Let the propositional variables be:
+    \[
+    b = \text{Tweety is a bird}, \quad
+    p = \text{Tweety is a penguin}, \quad
+    f = \text{Tweety flies}
+    \]
 
-        \item \textbf{Are the following formulas satisfied in $\mathcal{M}$? Justify briefly.}
-        \begin{enumerate}
-            \item $R(a, f(b))$
-            \begin{itemize}
-                \item $a^\mathcal{M} = \triangle$, $f(b)^\mathcal{M} = \triangledown$
-                \item $(\triangle, \triangledown) \in R^\mathcal{M}$
-                \item \textbf{Result:} Satisfied (True)
-            \end{itemize}
-            \item $R(f(f(f(a))), f(b))$
-            \begin{itemize}
-                \item $f(a) = \square$, $f(f(a)) = \triangledown$, $f(f(f(a))) = \lozenge$
-                \item $f(b) = \triangledown$
-                \item $(\lozenge, \triangledown) \notin R^\mathcal{M}$
-                \item \textbf{Result:} Not satisfied (False)
-            \end{itemize}
-            \item $\forall x_1\; (f(f(f(f(x_1)))) \approx x_1)$
-            \begin{itemize}
-                \item For all $m \in M$, $f(f(f(f(m)))) = m$ because $f$ is a permutation of order 4.
-                \item \textbf{Result:} Satisfied (True)
-            \end{itemize}
-        \end{enumerate}
-    \end{enumerate}
+    The initial belief state is:
+    \[
+    T = Cn(\{b \rightarrow f,\; p \rightarrow b,\; p\})
+    \]
 
-    \subsection{Solution to Exercise 2}\label{subsec:solution-to-exercise-2}
+    From $T$ we derive:
+    \[
+    T \vdash b \quad \text{and} \quad T \vdash f
+    \]
 
-    Provide a model and a counter-model for the following formulas:
+    We now learn:
+    \[
+    A = \neg f
+    \]
 
-    \begin{enumerate}
-        \item $\forall x\,((P(x, b) \wedge Q(x)) \rightarrow R(x, a))$\\
-        \textbf{Answer:}
-        \begin{itemize}
-            \item \textit{Model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ b^\mathcal{M} = 1;\ R^\mathcal{M} = \{\langle 1, 1 \rangle\};\ P^\mathcal{M} = \emptyset;\ Q^\mathcal{M} = \emptyset)$
-            \item \textit{Counter-model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ b^\mathcal{M} = 1;\ P^\mathcal{M} = \{\langle 1, 1 \rangle\};\ Q^\mathcal{M} = \{1\};\ R^\mathcal{M} = \emptyset)$
-        \end{itemize}
+    Since:
+    \[
+    T \vdash f \quad \Rightarrow \quad T \vdash \neg A
+    \]
+    this is a \textbf{non-trivial belief revision}.
 
-        \item $\forall y\,(\exists x\ (R(a, x) \rightarrow (P(y, x) \wedge Q(y))))$\\
-        \textbf{Answer:}
-        \begin{itemize}
-            \item \textit{Model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ P^\mathcal{M} = \{\langle 1, 1 \rangle\};\ Q^\mathcal{M} = \{1\};\ R^\mathcal{M} = \emptyset)$
-            \item \textit{Counter-model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ R^\mathcal{M} = \{\langle 1, 1 \rangle\};\ P^\mathcal{M} = \emptyset;\ Q^\mathcal{M} = \emptyset)$
-        \end{itemize}
-    \end{enumerate}
+    \paragraph{Revision step (AGM intuition).}
+    We must remove (at least) one formula responsible for deriving $f$.
 
-    \subsection{Solution to Exercise 3}\label{subsec:solution-to-exercise-3}
+    The conflict comes from:
+    \[
+    b \rightarrow f
+    \]
 
-    \begin{enumerate}
-        \item $\forall x\, (\text{Ostrich}(x) \rightarrow (\text{Bird}(x) \wedge \neg \text{Fly}(x) \wedge \text{Wings}(x)))$\\[1ex]
-        ``All ostriches are birds, do not fly, and have wings.''
+    We keep:
+    \[
+    p \rightarrow b, \quad p
+    \]
 
-        \item $\forall x\, \forall y\, ((\text{Wolf}(x) \wedge \text{Deer}(y)) \rightarrow \text{Hunts}(x, y))$\\[1ex]
-        ``Every wolf hunts every deer.''
+    Thus, a maximal consistent subset not implying $f$ is:
+    \[
+    T' = Cn(\{p \rightarrow b,\; p\})
+    \]
 
-        \item $\forall x\, ((\text{Boat}(x) \wedge \text{Floats}(x, \text{Pacific})) \rightarrow (\neg\text{Leaky}(x) \wedge \exists y\, (\text{Crewed}(x, y))))$\\[1ex]
-        ``Every boat that floats in the Pacific is not leaky and is crewed by at least one person.''
-    \end{enumerate}
+    Now expand with $\neg f$:
+    \[
+    T \star \neg f = Cn(\{p \rightarrow b,\; p,\; \neg f\})
+    \]
+
+    \paragraph{Result.}
+    \[
+    T \star \neg f \vdash p \wedge b \wedge \neg f
+    \]
+
+    \textbf{Interpretation:}
+    Tweety is still a penguin and a bird, but we no longer believe that birds always fly.
+
+    \subsection{Solution to The Ring}
+
+    Let the propositional variables be:
+    \[
+    u = \text{the Ring has been used}, \quad
+    s = \text{Sauron knows the location}, \quad
+    n = \text{a Nazg\^ul knows the location}
+    \]
+
+    The initial belief state includes:
+
+    \[
+    T = Cn(\{
+    \neg [g]u \wedge \neg [g]\neg u,\;
+    [g](u \rightarrow s),\;
+    [g](n \rightarrow s)
+    \})
+    \]
+
+    \paragraph{Event.}
+    Frodo uses the Ring:
+    \[
+    A = u
+    \]
+
+    This is a \textbf{belief update} (world change), not a revision.
+
+    \paragraph{State-based update (KM semantics).}
+
+    A state is a valuation over $\{u, s, n\}$.
+
+    Initial possible worlds:
+    \[
+    Mod(T) = \{ s_1, s_2 \}
+    \]
+    where:
+    \[
+    s_1 = \{\neg u, \neg s, \neg n\}, \quad
+    s_2 = \{\neg u, s, n\}
+    \]
+
+    We now update each state with $A = u$.
+
+    From $s_1$:
+    \[
+    s_1' = \{u, \neg s, \neg n\}
+    \]
+
+    From $s_2$:
+    \[
+    s_2' = \{u, s, n\}
+    \]
+
+    Thus:
+    \[
+    Mod(T \diamond u) = \{ s_1', s_2' \}
+    \]
+
+    \paragraph{Closure under known implications.}
+
+    From $[g](u \rightarrow s)$ and $u$, we obtain $s$ in all worlds.
+
+    Thus:
+    \[
+    s_1' \rightarrow \{u, s, \neg n\}
+    \]
+
+    Final states:
+    \[
+    \{ \{u, s, \neg n\},\; \{u, s, n\} \}
+    \]
+
+    \paragraph{Resulting beliefs.}
+
+    \[
+    T \diamond u \vdash u \wedge s
+    \]
+
+    but:
+    \[
+    T \diamond u \nvdash n \quad \text{and} \quad T \diamond u \nvdash \neg n
+    \]
+
+    \paragraph{Epistemic consequences.}
+
+    \[
+    [g]u \quad \text{and} \quad [g]s
+    \]
+
+    but:
+    \[
+    \neg [g]n \wedge \neg [g]\neg n
+    \]
+
+    \textbf{Interpretation:}
+    After the update:
+    \begin{itemize}
+        \item Gandalf knows that the Ring has been used.
+        \item Gandalf knows that Sauron knows the location.
+        \item Gandalf does not know whether a Nazg\^ul knows it.
+    \end{itemize}
 
 \end{document}
